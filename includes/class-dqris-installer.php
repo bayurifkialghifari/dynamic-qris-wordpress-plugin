@@ -39,6 +39,7 @@ final class DQris_Installer {
 	 */
 	public static function deactivate() {
 		wp_clear_scheduled_hook( 'dqris_check_pending_payments' );
+		wp_clear_scheduled_hook( 'dqris_expire_transactions' );
 		wp_clear_scheduled_hook( 'dqris_cleanup_webhook_logs' );
 	}
 
@@ -153,6 +154,10 @@ final class DQris_Installer {
 			}
 		} else {
 			wp_clear_scheduled_hook( 'dqris_check_pending_payments' );
+		}
+
+		if ( ! wp_next_scheduled( 'dqris_expire_transactions' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', 'dqris_expire_transactions' );
 		}
 
 		if ( ! wp_next_scheduled( 'dqris_cleanup_webhook_logs' ) ) {

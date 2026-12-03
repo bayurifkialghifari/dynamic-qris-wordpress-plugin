@@ -42,6 +42,7 @@ final class DQris_Plugin {
 		add_filter( 'plugin_action_links_' . DQRIS_BASENAME, array( __CLASS__, 'plugin_action_links' ) );
 		add_filter( 'cron_schedules', array( __CLASS__, 'cron_schedules' ) );
 		add_action( 'dqris_check_pending_payments', array( 'DQris_Transactions', 'cron_check_pending' ) );
+		add_action( 'dqris_expire_transactions', array( 'DQris_Transactions', 'expire_stale' ) );
 		add_action( 'dqris_cleanup_webhook_logs', array( 'DQris_Webhook_Log', 'cleanup' ) );
 
 		DQris_Installer::maybe_upgrade();

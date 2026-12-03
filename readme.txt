@@ -4,7 +4,7 @@ Tags: qris, woocommerce, payment gateway, kqris, indonesia
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -59,6 +59,10 @@ Gateway menambahkan kode unik harian agar pembayaran dapat dicocokkan secara oto
 
 Belum. API gateway belum menyediakan parameter redirect balik, jadi pembeli tetap di halaman sukses kqris.web.id. Status order tetap diperbarui melalui webhook.
 
+= Apakah plugin mendukung PHP 8? =
+
+Ya. Plugin kompatibel dengan PHP 7.4 sampai PHP 8.5, termasuk PHP 8.4 dan 8.5. Seluruh file di-lint pada PHP 8.5 dan diuji dengan PHPCompatibility.
+
 = Apakah plugin mendukung mata uang lain? =
 
 Tidak. Plugin hanya mendukung IDR.
@@ -71,6 +75,15 @@ Tidak. Plugin hanya mendukung IDR.
 4. Checkout shortcode di situs non-WooCommerce.
 
 == Changelog ==
+
+= 1.0.2 =
+* Dukungan eksplisit PHP 8.0–8.5, diuji dengan lint pada PHP 8.4 dan 8.5.
+* Nonce checkout diperbarui lewat AJAX agar form tetap valid pada halaman yang di-cache.
+* Transaksi pending yang melewati masa berlaku kini ditandai kedaluwarsa otomatis, termasuk saat Cek Status manual.
+* Order WooCommerce yang belum dibayar dibatalkan otomatis ketika QRIS kedaluwarsa, dengan filter `dqris_cancel_expired_order` untuk menonaktifkannya.
+* Fulfillment ulang kini memperbaiki order WooCommerce yang gagal diselesaikan pada percobaan sebelumnya.
+* Validasi `total_amount` webhook dan penanganan respons non-2xx dari endpoint status sesi diperbaiki.
+* Gateway WooCommerce tetap tersedia di halaman bayar ulang meskipun keranjang kosong.
 
 = 1.0.1 =
 * Memperbaiki idempotency key checkout yang bisa dipakai bersama oleh banyak pengunjung pada halaman yang di-cache.

@@ -7,6 +7,25 @@ dan proyek ini memakai [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-03
+
+### Added
+
+- Dukungan eksplisit PHP 8.0–8.5; CI kini menguji lint pada PHP 7.4 hingga 8.5.
+- Refresh nonce checkout melalui AJAX sehingga form tetap berfungsi pada halaman yang disajikan dari full-page cache.
+- Filter `dqris_cancel_expired_order` untuk menonaktifkan pembatalan order WooCommerce saat QRIS kedaluwarsa.
+- Hook `dqris_payment_expired` setelah transaksi ditandai kedaluwarsa.
+
+### Fixed
+
+- Transaksi pending yang melewati `expires_at` kini ditandai `expired` oleh event cron per jam, bukan hanya saat dicek manual.
+- Order WooCommerce yang masih `on-hold`/`pending` dibatalkan otomatis ketika QRIS kedaluwarsa.
+- Fulfillment ulang memperbaiki order WooCommerce yang sebelumnya gagal diselesaikan meskipun transaksi sudah `paid`.
+- `total_amount` webhook yang lebih kecil dari nominal transaksi ditolak.
+- Endpoint status sesi yang mengembalikan HTTP non-2xx tetap dapat membaca `data.token_status`.
+- Gateway WooCommerce tidak lagi dianggap tidak tersedia di halaman bayar ulang saat keranjang kosong.
+- Cookie checkout memakai domain string yang aman untuk `setcookie()`.
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed
@@ -35,6 +54,7 @@ dan proyek ini memakai [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - Dukungan WooCommerce HPOS (`custom_order_tables`).
 - Dokumentasi `README.md`, `readme.txt`, dan workflow GitHub Actions untuk lint PHP.
 
-[Unreleased]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases/tag/v1.0.2
 [1.0.1]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases/tag/v1.0.1
 [1.0.0]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases/tag/v1.0.0

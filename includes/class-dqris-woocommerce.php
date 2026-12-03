@@ -90,6 +90,77 @@ final class DQris_WooCommerce {
 	}
 
 	/**
+	 * Mark an order as expired when its QRIS transaction is no longer payable.
+	 *
+	 * @param int    $order_id Order ID.
+	 * @param string $token    Token of the transaction that expired.
+	 * @return void
+	 */
+	public static function expire_order( $order_id, $token = '' ) {
+		if ( ! function_exists( 'wc_get_order' ) ) {
+			return;
+		}
+
+		$order = wc_get_order( $order_id );
+
+		if ( ! $order || $order->is_paid() ) {
+			return;
+		}
+
+		$current_token = (string) $order->get_meta( '_dqris_token' );
+
+		if ( '' !== (string) $token && '' !== $current_token && ! hash_equals( $current_token, (string) $token ) ) {
+			// A newer payment attempt owns this order; leave it alone.
+			return;
+		}
+
+		if ( ! in_array( $order->get_status(), array( 'on-hold', 'pending' ), true ) ) {
+			return;
+		}
+
+		$note = __( 'QRIS: transaksi kedaluwarsa sebelum pembayaran diterima.', 'dynamic-qris' );
+
+		$order->update_meta_data( '_dqris_status', 'expired' );
+
+		/**
+		 * Filter whether an unpaid order is cancelled when its QRIS expires.
+		 *
+		 * @param bool     $cancel Whether to cancel the order.
+		 * @param WC_Order $order  Order object.
+		 */
+		if ( apply_filters( 'dqris_cancel_expired_order', true, $order ) ) {
+			$order->update_status( 'cancelled', $note );
+		} else {
+			$order->add_order_note( $note );
+		}
+
+		$order->save();
+	}
+
+	/**
+	 * Check whether an unpaid order still needs to be completed.
+	 *
+	 * Used by the duplicate-fulfillment repair path so repeated webhook
+	 * deliveries do not keep adding notes to an already paid order.
+	 *
+	 * @param int $order_id Order ID.
+	 * @return bool
+	 */
+	public static function order_needs_completion( $order_id ) {
+		if ( ! function_exists( 'wc_get_order' ) ) {
+			return false;
+		}
+
+		$order = wc_get_order( $order_id );
+
+		if ( ! $order || $order->is_paid() ) {
+			return false;
+		}
+
+		return in_array( $order->get_status(), array( 'on-hold', 'pending' ), true );
+	}
+
+	/**
 	 * Complete a WooCommerce order after payment.
 	 *
 	 * @param int    $order_id Order ID.
@@ -140,18 +211,28 @@ final class DQris_WooCommerce {
 			$transaction_id = sanitize_text_field( $row->transaction_id );
 		}
 
+		$issuer = '';
+
+		if ( ! empty( $payload['issuer'] ) ) {
+			$issuer = sanitize_text_field( $payload['issuer'] );
+		} elseif ( ! empty( $row->issuer ) ) {
+			$issuer = sanitize_text_field( $row->issuer );
+		}
+
+		$total_amount = ! empty( $payload['total_amount'] ) ? (int) $payload['total_amount'] : (int) $row->total_amount;
+
 		$order->payment_complete( $transaction_id );
 		$order->update_meta_data( '_dqris_status', 'paid' );
 		$order->update_meta_data( '_dqris_transaction_id', $transaction_id );
-		$order->update_meta_data( '_dqris_issuer', isset( $payload['issuer'] ) ? sanitize_text_field( $payload['issuer'] ) : '' );
-		$order->update_meta_data( '_dqris_total_amount', isset( $payload['total_amount'] ) ? (int) $payload['total_amount'] : (int) $row->total_amount );
-		$order->update_meta_data( '_dqris_paid_at', current_time( 'mysql', true ) );
+		$order->update_meta_data( '_dqris_issuer', $issuer );
+		$order->update_meta_data( '_dqris_total_amount', $total_amount );
+		$order->update_meta_data( '_dqris_paid_at', ! empty( $row->paid_at ) ? $row->paid_at : current_time( 'mysql', true ) );
 		$order->add_order_note(
 			sprintf(
 				/* translators: 1: issuer, 2: total amount, 3: transaction ID. */
 				__( 'Pembayaran QRIS diterima. Issuer: %1$s. Total dibayar: Rp %2$s. Transaction ID: %3$s.', 'dynamic-qris' ),
-				! empty( $payload['issuer'] ) ? sanitize_text_field( $payload['issuer'] ) : '—',
-				number_format_i18n( isset( $payload['total_amount'] ) ? (int) $payload['total_amount'] : (int) $row->total_amount, 0 ),
+				$issuer ? $issuer : '—',
+				number_format_i18n( $total_amount, 0 ),
 				$transaction_id ? $transaction_id : '—'
 			)
 		);

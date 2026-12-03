@@ -151,6 +151,9 @@ final class DQris_Transactions {
 	/**
 	 * Mark a pending transaction as expired by token.
 	 *
+	 * Used when an order starts a new payment attempt, so the superseded
+	 * transaction is retired without touching the WooCommerce order.
+	 *
 	 * @param string $token Token.
 	 * @return void
 	 */
@@ -163,6 +166,84 @@ final class DQris_Transactions {
 				(string) $token
 			)
 		);
+	}
+
+	/**
+	 * Mark stale pending transactions as expired.
+	 *
+	 * A grace period avoids racing the gateway webhook for a payment made
+	 * just before the QRIS expired.
+	 *
+	 * @return int Number of transactions expired.
+	 */
+	public static function expire_stale() {
+		global $wpdb;
+
+		$cutoff = gmdate( 'Y-m-d H:i:s', time() - 10 * MINUTE_IN_SECONDS );
+		$rows   = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM ' . self::table() . " WHERE status = 'pending' AND expires_at IS NOT NULL AND expires_at < %s ORDER BY id ASC LIMIT 50",
+				$cutoff
+			)
+		);
+
+		if ( ! is_array( $rows ) ) {
+			return 0;
+		}
+
+		$expired = 0;
+
+		foreach ( $rows as $row ) {
+			if ( self::expire_row( $row ) ) {
+				$expired++;
+			}
+		}
+
+		return $expired;
+	}
+
+	/**
+	 * Expire one pending row and notify integrations.
+	 *
+	 * @param object $row Transaction row.
+	 * @return bool
+	 */
+	private static function expire_row( $row ) {
+		global $wpdb;
+
+		if ( ! is_object( $row ) || empty( $row->id ) ) {
+			return false;
+		}
+
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE ' . self::table() . " SET status = 'expired' WHERE id = %d AND status = 'pending'",
+				(int) $row->id
+			)
+		);
+
+		if ( 1 !== (int) $updated ) {
+			return false;
+		}
+
+		$fresh = self::get( $row->id );
+
+		if ( ! $fresh ) {
+			return true;
+		}
+
+		if ( 'woocommerce' === $fresh->source && $fresh->order_id ) {
+			DQris_WooCommerce::expire_order( (int) $fresh->order_id, (string) $fresh->token );
+		}
+
+		/**
+		 * Fires after a Dynamic QRIS transaction expires without payment.
+		 *
+		 * @param object $fresh Updated transaction row.
+		 */
+		do_action( 'dqris_payment_expired', $fresh );
+
+		return true;
 	}
 
 	/**
@@ -184,6 +265,15 @@ final class DQris_Transactions {
 		}
 
 		if ( 'paid' === $row->status ) {
+			/*
+			 * A previous delivery may have marked the row paid but failed to
+			 * update the order (for example after a fatal error). Re-running
+			 * the completion is idempotent and repairs that state.
+			 */
+			if ( 'woocommerce' === $row->source && $row->order_id && class_exists( 'DQris_WooCommerce' ) && DQris_WooCommerce::order_needs_completion( (int) $row->order_id ) ) {
+				DQris_WooCommerce::complete_order( (int) $row->order_id, $row, $payload );
+			}
+
 			return array(
 				'success'   => true,
 				'duplicate' => true,
@@ -199,7 +289,18 @@ final class DQris_Transactions {
 			);
 		}
 
-		$total_amount   = isset( $payload['total_amount'] ) ? (int) $payload['total_amount'] : (int) $row->total_amount;
+		$reported_total = isset( $payload['total_amount'] ) && is_numeric( $payload['total_amount'] )
+			? (int) $payload['total_amount']
+			: 0;
+
+		if ( $reported_total > 0 && $reported_total < (int) $row->amount ) {
+			return array(
+				'success' => false,
+				'error'   => __( 'Total pembayaran lebih kecil dari nominal transaksi.', 'dynamic-qris' ),
+			);
+		}
+
+		$total_amount   = $reported_total > 0 ? $reported_total : (int) $row->total_amount;
 		$transaction_id = isset( $payload['transaction_id'] ) ? sanitize_text_field( $payload['transaction_id'] ) : '';
 		$issuer         = isset( $payload['issuer'] ) ? sanitize_text_field( $payload['issuer'] ) : '';
 		$paid_at        = isset( $payload['paid_at'] ) && $payload['paid_at'] ? self::to_utc_mysql( $payload['paid_at'] ) : current_time( 'mysql', true );
@@ -318,7 +419,7 @@ final class DQris_Transactions {
 		$expired = ( isset( $raw['status'] ) && 'expired' === $raw['status'] ) || ( $row->expires_at && strtotime( $row->expires_at . ' UTC' ) < time() );
 
 		if ( $expired ) {
-			self::update( $row->id, array( 'status' => 'expired' ) );
+			self::expire_row( $row );
 
 			return array(
 				'success' => true,
@@ -380,25 +481,25 @@ final class DQris_Transactions {
 			return;
 		}
 
-		$client = new DQris_Api_Client();
-
-		if ( ! $client->is_configured() ) {
-			return;
-		}
-
 		set_transient( 'dqris_cron_lock', 1, 5 * MINUTE_IN_SECONDS );
 
-		$rows = self::query(
-			array(
-				'status'   => 'pending',
-				'per_page' => 10,
-				'page'     => 1,
-				'from'     => gmdate( 'Y-m-d H:i:s', time() - 2 * HOUR_IN_SECONDS ),
-			)
-		);
+		self::expire_stale();
 
-		foreach ( $rows as $row ) {
-			self::check_status( $row->id );
+		$client = new DQris_Api_Client();
+
+		if ( $client->is_configured() ) {
+			$rows = self::query(
+				array(
+					'status'   => 'pending',
+					'per_page' => 10,
+					'page'     => 1,
+					'from'     => gmdate( 'Y-m-d H:i:s', time() - 2 * HOUR_IN_SECONDS ),
+				)
+			);
+
+			foreach ( $rows as $row ) {
+				self::check_status( $row->id );
+			}
 		}
 
 		delete_transient( 'dqris_cron_lock' );

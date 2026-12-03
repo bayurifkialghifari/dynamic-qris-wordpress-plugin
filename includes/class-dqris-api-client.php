@@ -141,7 +141,13 @@ final class DQris_Api_Client {
 				$status
 			);
 
-			return $this->error( $message, $status, $decoded );
+			$error = $this->error( $message, $status, $decoded );
+
+			if ( isset( $decoded['data'] ) && is_array( $decoded['data'] ) ) {
+				$error['data'] = $decoded['data'];
+			}
+
+			return $error;
 		}
 
 		if ( empty( $decoded['success'] ) ) {

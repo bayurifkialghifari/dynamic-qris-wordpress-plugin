@@ -101,7 +101,7 @@ class DQris_WC_Gateway extends WC_Payment_Gateway {
 			return false;
 		}
 
-		if ( function_exists( 'WC' ) && WC()->cart && (float) WC()->cart->get_total( 'edit' ) <= 0 ) {
+		if ( function_exists( 'WC' ) && WC()->cart && ! WC()->cart->is_empty() && (float) WC()->cart->get_total( 'edit' ) <= 0 ) {
 			return false;
 		}
 

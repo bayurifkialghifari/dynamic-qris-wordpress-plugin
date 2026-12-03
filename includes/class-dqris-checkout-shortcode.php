@@ -24,6 +24,8 @@ final class DQris_Checkout_Shortcode {
 		add_action( 'admin_post_nopriv_dqris_checkout', array( __CLASS__, 'handle_submit' ) );
 		add_action( 'admin_post_dqris_checkout', array( __CLASS__, 'handle_submit' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+		add_action( 'wp_ajax_dqris_checkout_nonce', array( __CLASS__, 'ajax_refresh_nonce' ) );
+		add_action( 'wp_ajax_nopriv_dqris_checkout_nonce', array( __CLASS__, 'ajax_refresh_nonce' ) );
 	}
 
 	/**
@@ -45,6 +47,40 @@ final class DQris_Checkout_Shortcode {
 			array(),
 			DQRIS_VERSION,
 			true
+		);
+
+		wp_localize_script(
+			'dqris-checkout',
+			'DQrisCheckout',
+			array(
+				'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
+				'nonceAction' => 'dqris_checkout_nonce',
+			)
+		);
+	}
+
+	/**
+	 * Return a fresh checkout nonce.
+	 *
+	 * Cached pages can contain a nonce that has already expired. The checkout
+	 * script calls this endpoint on load so the form keeps working even when
+	 * the page itself is served from a long-lived full-page cache.
+	 *
+	 * @return void
+	 */
+	public static function ajax_refresh_nonce() {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+
+		if ( 'POST' !== strtoupper( $method ) ) {
+			wp_send_json_error( array( 'message' => __( 'Metode tidak didukung.', 'dynamic-qris' ) ), 405 );
+		}
+
+		nocache_headers();
+
+		wp_send_json_success(
+			array(
+				'nonce' => wp_create_nonce( 'dqris_checkout' ),
+			)
 		);
 	}
 
@@ -262,7 +298,7 @@ final class DQris_Checkout_Shortcode {
 				array(
 					'expires'  => time() + HOUR_IN_SECONDS,
 					'path'     => defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/',
-					'domain'   => defined( 'COOKIE_DOMAIN' ) ? COOKIE_DOMAIN : '',
+					'domain'   => defined( 'COOKIE_DOMAIN' ) && COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
 					'secure'   => is_ssl(),
 					'httponly' => true,
 					'samesite' => 'Lax',

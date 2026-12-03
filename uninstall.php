@@ -47,6 +47,7 @@ function dqris_uninstall_site() {
 	}
 
 	wp_clear_scheduled_hook( 'dqris_check_pending_payments' );
+	wp_clear_scheduled_hook( 'dqris_expire_transactions' );
 	wp_clear_scheduled_hook( 'dqris_cleanup_webhook_logs' );
 }
 

@@ -2,8 +2,8 @@
 
 Plugin WordPress untuk menerima pembayaran **QRIS dinamis** melalui gateway [kqris.web.id](https://kqris.web.id). Plugin bekerja dengan **WooCommerce** maupun **WordPress biasa** (non-WooCommerce), membuat transaksi di gateway, mengarahkan pembeli ke halaman pembayaran, lalu mengonfirmasi pembayaran lewat webhook bertanda tangan HMAC-SHA256.
 
-- **Versi:** 1.0.1
-- **Butuh:** WordPress 5.8+, PHP 7.4+
+- **Versi:** 1.0.2
+- **Butuh:** WordPress 5.8+, PHP 7.4–8.5 (diuji di PHP 8.5)
 - **WooCommerce:** 7.0+ (opsional)
 - **Mata uang:** IDR
 - **Lisensi:** MIT
@@ -18,6 +18,8 @@ Plugin WordPress untuk menerima pembayaran **QRIS dinamis** melalui gateway [kqr
 - Verifikasi signature `x-karuhun-signature`, validasi `event`, `token`, `status`, dan nominal.
 - API key disimpan di server dan tidak pernah dikirim ke browser.
 - Nonce, honeypot, dan rate limit pada checkout publik.
+- Transaksi QRIS yang kedaluwarsa ditandai otomatis; order WooCommerce yang belum dibayar dibatalkan (bisa dimatikan lewat filter).
+- Nonce checkout diperbarui lewat AJAX sehingga tetap valid pada halaman yang di-cache.
 
 ## Kebutuhan Gateway
 
@@ -56,7 +58,7 @@ Buka **Dynamic QRIS → Pengaturan**.
 | Webhook Secret | Secret dari CMS kqris.web.id, biasanya diawali `whsec_`. |
 | Wajib Signature | Tolak webhook tanpa signature valid. Biarkan aktif. |
 | Kirim Callback URL | Kirim `callback_url` per transaksi. Jika dimatikan, gateway memakai URL webhook default dari CMS. |
-| Cek Otomatis | Menanyakan status transaksi pending lewat WP-Cron setiap 5 menit. |
+| Cek Otomatis | Menanyakan status transaksi pending lewat WP-Cron setiap 5 menit. Transaksi kedaluwarsa tetap dibersihkan oleh event cron per jam. |
 | Simpan Log Webhook | Lama retensi log webhook (1–365 hari). |
 
 Setelah mengisi API key, klik **Tes Koneksi Sekarang** untuk memuat saldo dan provider aktif.
@@ -93,6 +95,7 @@ Alur pembayaran:
 4. Pembeli diarahkan ke `data.payment_link`.
 5. Webhook `payment.success` menandai transaksi lunas dan menyelesaikan order.
 6. Jika pembeli kembali ke halaman terima kasih, tautan pembayaran tetap ditampilkan selama order belum lunas.
+7. Jika QRIS kedaluwarsa, transaksi ditandai `expired` dan order yang masih `on-hold`/`pending` dibatalkan otomatis. Gunakan filter `dqris_cancel_expired_order` untuk mempertahankan status order.
 
 ## WordPress Biasa (Shortcode)
 
@@ -123,6 +126,8 @@ Atribut opsional:
 | `class` | kosong | Class CSS tambahan. |
 
 Setelah submit, plugin membuat transaksi, menyimpan log, lalu mengarahkan pembeli ke halaman pembayaran QRIS. Status diperbarui lewat webhook.
+
+Nonce checkout dimuat ulang secara otomatis oleh JavaScript, jadi form tetap dapat dipakai pada halaman yang disajikan dari full-page cache. Tanpa JavaScript, nonce yang sudah kedaluwarsa akan meminta pengunjung memuat ulang halaman.
 
 ## Halaman Akun
 
@@ -162,6 +167,7 @@ Semua permintaan memakai header `x-api-key`, `Accept: application/json`, dan `Us
 - Fulfillment bersifat idempotent: transaksi yang sudah `paid` tidak diproses ulang.
 - Checkout publik memakai nonce WordPress, honeypot, dan rate limit per IP (default 5 percobaan / 10 menit).
 - Payment link divalidasi agar host-nya sama dengan Base URL gateway.
+- Nominal `total_amount` tidak boleh lebih kecil dari nominal transaksi.
 
 ## Pengembangan
 

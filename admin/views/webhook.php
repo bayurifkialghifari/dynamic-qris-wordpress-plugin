@@ -111,7 +111,7 @@ $has_secret = ! empty( $settings['webhook_secret'] );
 									$payload_json = (string) $row->payload;
 								}
 								if ( strlen( $payload_json ) > 4000 ) {
-									$payload_json = substr( $payload_json, 0, 4000 ) . "\n…";
+									$payload_json = ( function_exists( 'mb_substr' ) ? mb_substr( $payload_json, 0, 4000 ) : substr( $payload_json, 0, 4000 ) ) . "\n…";
 								}
 							}
 							?>
