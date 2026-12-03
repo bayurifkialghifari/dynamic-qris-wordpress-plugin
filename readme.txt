@@ -1,0 +1,79 @@
+=== Dynamic QRIS for WordPress ===
+Contributors: bayurifkialghifari
+Tags: qris, woocommerce, payment gateway, kqris, indonesia
+Requires at least: 5.8
+Tested up to: 6.8
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: MIT
+License URI: https://opensource.org/licenses/MIT
+
+Terima pembayaran QRIS dinamis di WooCommerce atau WordPress biasa lewat gateway kqris.web.id.
+
+== Description ==
+
+Dynamic QRIS for WordPress menghubungkan situs WordPress Anda ke gateway [kqris.web.id](https://kqris.web.id). Plugin membuat QRIS dinamis untuk setiap transaksi, mengarahkan pembeli ke halaman pembayaran gateway, lalu mengonfirmasi pembayaran secara otomatis melalui webhook bertanda tangan HMAC-SHA256.
+
+**Fitur utama**
+
+* Gateway WooCommerce dengan status order on-hold dan penyelesaian otomatis setelah webhook lunas.
+* Checkout untuk situs non-WooCommerce melalui shortcode `[dynamic_qris_checkout]`, dengan nominal tetap atau input nominal manual.
+* Halaman informasi akun: saldo, status langganan, provider aktif, dan status sesi ShopeePay/GoPay.
+* Log transaksi lengkap dengan tombol Cek Status manual.
+* Log webhook dan idempotency berdasarkan header `x-karuhun-delivery`.
+* Verifikasi signature `x-karuhun-signature` dan validasi nominal.
+* API key hanya disimpan di server dan tidak pernah dikirim ke browser.
+
+**Batasan**
+
+* Hanya mendukung mata uang IDR.
+* Gateway menambahkan kode unik harian, sehingga total yang dibayar bisa beberapa rupiah lebih tinggi dari total order.
+* Setelah pembayaran, pembeli tetap berada di halaman sukses kqris.web.id karena API belum menyediakan parameter redirect balik ke toko.
+* Provider aktif hanya dapat diubah melalui CMS kqris.web.id atau bot Telegram.
+
+== Installation ==
+
+1. Unggah folder plugin ke `/wp-content/plugins/`, atau unggah file ZIP melalui **Plugins → Add New → Upload Plugin**.
+2. Aktifkan plugin melalui menu **Plugins**.
+3. Buka **Dynamic QRIS → Pengaturan**, isi API key dari [CMS kqris.web.id](https://kqris.web.id/cms) atau bot [@karuhunqris_bot](https://t.me/karuhunqris_bot).
+4. Klik **Tes Koneksi Sekarang**.
+5. Salin **Webhook Secret** dari halaman Webhook di CMS ke kolom **Webhook Secret**.
+6. Untuk WooCommerce, aktifkan gateway **QRIS Dinamis** di **WooCommerce → Settings → Payments**.
+7. Untuk WordPress biasa, buat halaman dan pasang shortcode `[dynamic_qris_checkout amount="50000" description="Invoice #123"]`, atau aktifkan input nominal manual di **Dynamic QRIS → Checkout**.
+
+== Frequently Asked Questions ==
+
+= Dari mana mendapatkan API key? =
+
+Dari CMS kqris.web.id atau bot Telegram @karuhunqris_bot.
+
+= Kenapa webhook secret harus disalin manual? =
+
+API key tidak dapat mengambil webhook secret. Secret hanya ditampilkan di CMS kqris.web.id halaman Webhook.
+
+= Kenapa nominal yang dibayar berbeda beberapa rupiah? =
+
+Gateway menambahkan kode unik harian agar pembayaran dapat dicocokkan secara otomatis. Plugin memvalidasi nominal dasar dan menyimpan total pembayaran.
+
+= Apakah pembeli kembali ke toko setelah membayar? =
+
+Belum. API gateway belum menyediakan parameter redirect balik, jadi pembeli tetap di halaman sukses kqris.web.id. Status order tetap diperbarui melalui webhook.
+
+= Apakah plugin mendukung mata uang lain? =
+
+Tidak. Plugin hanya mendukung IDR.
+
+== Screenshots ==
+
+1. Halaman informasi akun dan status provider.
+2. Pengaturan koneksi dan webhook.
+3. Log transaksi dengan aksi Cek Status.
+4. Checkout shortcode di situs non-WooCommerce.
+
+== Changelog ==
+
+= 1.0.0 =
+* Rilis awal.
+* Gateway WooCommerce dan checkout shortcode.
+* Verifikasi webhook HMAC-SHA256 dan idempotency delivery.
+* Halaman akun, log transaksi, log webhook, dan Cek Status manual.
