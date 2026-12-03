@@ -3,3 +3,9 @@
 *.png binary
 *.jpg binary
 *.gif binary
+
+# Do not ship development-only files in release archives.
+.github export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
+.editorconfig export-ignore
