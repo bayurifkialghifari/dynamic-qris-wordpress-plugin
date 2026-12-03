@@ -51,6 +51,9 @@ $has_secret = ! empty( $settings['webhook_secret'] );
 					<span class="dqris-badge <?php echo ! empty( $settings['send_callback_url'] ) ? 'is-success' : 'is-neutral'; ?>">
 						<?php echo ! empty( $settings['send_callback_url'] ) ? esc_html__( 'Aktif', 'dynamic-qris' ) : esc_html__( 'Nonaktif', 'dynamic-qris' ); ?>
 					</span>
+					<?php if ( ! empty( $settings['send_callback_url'] ) && '' === DQris_Settings::callback_url() ) : ?>
+						<p class="dqris-inline-warning"><?php esc_html_e( 'URL situs tidak dapat diakses publik, jadi callback_url tidak dikirim dan gateway memakai webhook default dari CMS.', 'dynamic-qris' ); ?></p>
+					<?php endif; ?>
 				</dd>
 			</dl>
 

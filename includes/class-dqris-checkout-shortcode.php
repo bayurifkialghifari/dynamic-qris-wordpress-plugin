@@ -125,7 +125,7 @@ final class DQris_Checkout_Shortcode {
 
 		if ( ! $amount && ! $custom_allowed ) {
 			if ( current_user_can( 'manage_options' ) ) {
-				return '<div class="dqris-checkout dqris-checkout--notice">' . esc_html__( 'Shortcode Dynamic QRIS membutuhkan atribut amount, atau aktifkan input nominal di halaman Checkout.', 'dynamic-qris' ) . '</div>';
+				return '<div class="dqris-checkout dqris-checkout--notice">' . esc_html__( 'Shortcode Karuhun QRIS membutuhkan atribut amount, atau aktifkan input nominal di halaman Checkout.', 'dynamic-qris' ) . '</div>';
 			}
 
 			return '';
@@ -249,7 +249,7 @@ final class DQris_Checkout_Shortcode {
 		if ( empty( $_POST['dqris_js'] ) || strlen( $checkout_id ) < 16 ) {
 			$checkout_id = wp_generate_uuid4();
 		}
-		$callback    = ! empty( $settings['send_callback_url'] ) ? DQris_Settings::webhook_url() : '';
+		$callback    = DQris_Settings::callback_url();
 		$products    = array(
 			array(
 				'name'  => '' !== $description ? $description : __( 'Pembayaran QRIS', 'dynamic-qris' ),

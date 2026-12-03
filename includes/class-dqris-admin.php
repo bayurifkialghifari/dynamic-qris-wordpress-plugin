@@ -31,8 +31,8 @@ final class DQris_Admin {
 	 */
 	public static function add_menu() {
 		add_menu_page(
-			__( 'Dynamic QRIS', 'dynamic-qris' ),
-			__( 'Dynamic QRIS', 'dynamic-qris' ),
+			__( 'Karuhun QRIS', 'dynamic-qris' ),
+			__( 'Karuhun QRIS', 'dynamic-qris' ),
 			'manage_options',
 			'dynamic-qris',
 			array( 'DQris_Account_Page', 'render' ),

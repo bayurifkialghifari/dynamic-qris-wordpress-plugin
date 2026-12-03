@@ -1,6 +1,6 @@
 <?php
 /**
- * HTTP client for the Dynamic QRIS gateway.
+ * HTTP client for the Karuhun QRIS gateway.
  *
  * @package DynamicQRIS
  */
@@ -95,7 +95,7 @@ final class DQris_Api_Client {
 		$url     = $this->base_url . '/' . ltrim( $path, '/' );
 		$headers = array(
 			'Accept'     => 'application/json',
-			'User-Agent' => 'Dynamic-QRIS-WordPress/' . DQRIS_VERSION,
+			'User-Agent' => 'Karuhun-QRIS-WordPress/' . DQRIS_VERSION,
 			'x-api-key'  => $this->api_key,
 		);
 

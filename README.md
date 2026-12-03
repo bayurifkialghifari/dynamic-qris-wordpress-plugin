@@ -1,8 +1,8 @@
-# Dynamic QRIS for WordPress
+# Karuhun QRIS for WordPress
 
 Plugin WordPress untuk menerima pembayaran **QRIS dinamis** melalui gateway [kqris.web.id](https://kqris.web.id). Plugin bekerja dengan **WooCommerce** maupun **WordPress biasa** (non-WooCommerce), membuat transaksi di gateway, mengarahkan pembeli ke halaman pembayaran, lalu mengonfirmasi pembayaran lewat webhook bertanda tangan HMAC-SHA256.
 
-- **Versi:** 1.0.2
+- **Versi:** 1.0.3
 - **Butuh:** WordPress 5.8+, PHP 7.4–8.5 (diuji di PHP 8.5)
 - **WooCommerce:** 7.0+ (opsional)
 - **Mata uang:** IDR
@@ -20,6 +20,7 @@ Plugin WordPress untuk menerima pembayaran **QRIS dinamis** melalui gateway [kqr
 - Nonce, honeypot, dan rate limit pada checkout publik.
 - Transaksi QRIS yang kedaluwarsa ditandai otomatis; order WooCommerce yang belum dibayar dibatalkan (bisa dimatikan lewat filter).
 - Nonce checkout diperbarui lewat AJAX sehingga tetap valid pada halaman yang di-cache.
+- Halaman pembayaran gateway dibuka di tab baru, sehingga halaman checkout toko tetap terbuka.
 
 ## Kebutuhan Gateway
 
@@ -35,7 +36,7 @@ Plugin WordPress untuk menerima pembayaran **QRIS dinamis** melalui gateway [kqr
 
 1. Unduh rilis terbaru dari halaman [Releases](https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases).
 2. Buka **Plugins → Add New → Upload Plugin**, unggah ZIP, lalu aktifkan.
-3. Buka **Dynamic QRIS → Pengaturan** dan isi konfigurasi.
+3. Buka **Karuhun QRIS → Pengaturan** dan isi konfigurasi.
 
 ### Dari Git
 
@@ -48,7 +49,7 @@ Lalu aktifkan plugin dari menu **Plugins**.
 
 ## Konfigurasi
 
-Buka **Dynamic QRIS → Pengaturan**.
+Buka **Karuhun QRIS → Pengaturan**.
 
 | Kolom | Keterangan |
 | --- | --- |
@@ -57,11 +58,23 @@ Buka **Dynamic QRIS → Pengaturan**.
 | URL Webhook | URL REST WordPress: `https://situs-anda/wp-json/dynamic-qris/v1/webhook`. Salin ke CMS bila memakai webhook default. |
 | Webhook Secret | Secret dari CMS kqris.web.id, biasanya diawali `whsec_`. |
 | Wajib Signature | Tolak webhook tanpa signature valid. Biarkan aktif. |
-| Kirim Callback URL | Kirim `callback_url` per transaksi. Jika dimatikan, gateway memakai URL webhook default dari CMS. |
+| Kirim Callback URL | Kirim `callback_url` per transaksi. Jika dimatikan, gateway memakai URL webhook default dari CMS. URL localhost/IP privat otomatis tidak dikirim karena ditolak gateway. |
 | Cek Otomatis | Menanyakan status transaksi pending lewat WP-Cron setiap 5 menit. Transaksi kedaluwarsa tetap dibersihkan oleh event cron per jam. |
 | Simpan Log Webhook | Lama retensi log webhook (1–365 hari). |
 
-Setelah mengisi API key, klik **Tes Koneksi Sekarang** untuk memuat saldo dan provider aktif.
+Setelah mengisi API key, klik **Tes Koneksi Sekarang** untuk memuat saldo dan provider aktif. Tombol ini memakai API key dan Base URL yang sedang diketik, jadi tidak perlu menyimpan dulu.
+
+### Pengembangan Lokal (localhost)
+
+Gateway menolak `callback_url` yang mengarah ke localhost, IP privat, atau hostname internal dengan pesan `Callback URL tidak valid`. Plugin otomatis menghilangkan `callback_url` pada kondisi tersebut sehingga transaksi tetap bisa dibuat, lalu status diperbarui lewat webhook default di CMS.
+
+Jika ingin menguji webhook secara lokal, buka situs lewat tunnel publik (ngrok, Cloudflare Tunnel, dan sejenisnya) lalu isi URL tunnel tersebut melalui filter `dqris_callback_url`:
+
+```php
+add_filter( 'dqris_callback_url', function ( $url ) {
+	return 'https://contoh.ngrok-free.app/wp-json/dynamic-qris/v1/webhook';
+} );
+```
 
 ### Webhook
 
@@ -92,7 +105,7 @@ Alur pembayaran:
 1. Pembeli memilih QRIS Dinamis dan menekan **Place order**.
 2. Plugin membuat transaksi `POST /v1/transaction`.
 3. Order diubah ke `on-hold`, token/payment link/expiry disimpan sebagai order meta.
-4. Pembeli diarahkan ke `data.payment_link`.
+4. Plugin membuka `data.payment_link` di tab baru, lalu memindahkan tab toko ke halaman terima kasih pesanan.
 5. Webhook `payment.success` menandai transaksi lunas dan menyelesaikan order.
 6. Jika pembeli kembali ke halaman terima kasih, tautan pembayaran tetap ditampilkan selama order belum lunas.
 7. Jika QRIS kedaluwarsa, transaksi ditandai `expired` dan order yang masih `on-hold`/`pending` dibatalkan otomatis. Gunakan filter `dqris_cancel_expired_order` untuk mempertahankan status order.
@@ -107,7 +120,7 @@ Nominal tetap:
 [dynamic_qris_checkout amount="50000" description="Pembayaran Invoice #123"]
 ```
 
-Input nominal manual (aktifkan dulu di **Dynamic QRIS → Checkout**):
+Input nominal manual (aktifkan dulu di **Karuhun QRIS → Checkout**):
 
 ```text
 [dynamic_qris_checkout]
@@ -125,13 +138,13 @@ Atribut opsional:
 | `allow_custom_amount` | dari pengaturan | `yes` untuk mengizinkan input nominal. |
 | `class` | kosong | Class CSS tambahan. |
 
-Setelah submit, plugin membuat transaksi, menyimpan log, lalu mengarahkan pembeli ke halaman pembayaran QRIS. Status diperbarui lewat webhook.
+Setelah submit, plugin membuat transaksi, menyimpan log, lalu membuka halaman pembayaran QRIS di tab baru. Halaman checkout asli tetap terbuka. Status diperbarui lewat webhook.
 
 Nonce checkout dimuat ulang secara otomatis oleh JavaScript, jadi form tetap dapat dipakai pada halaman yang disajikan dari full-page cache. Tanpa JavaScript, nonce yang sudah kedaluwarsa akan meminta pengunjung memuat ulang halaman.
 
 ## Halaman Akun
 
-Menu **Dynamic QRIS → Akun** menampilkan:
+Menu **Karuhun QRIS → Akun** menampilkan:
 
 - Nama merchant, username, user ID, dan API key ter-mask.
 - Saldo deposit dan biaya pembuatan QRIS.
@@ -144,9 +157,9 @@ Provider `bank_transfer` dan `custom` tidak memakai sesi login. Hanya `shopee` d
 
 ## Log dan Pengecekan Status
 
-- **Dynamic QRIS → Transaksi** menampilkan seluruh transaksi, sumber (WooCommerce/shortcode), nominal, total bayar, status, provider, dan ID transaksi gateway.
+- **Karuhun QRIS → Transaksi** menampilkan seluruh transaksi, sumber (WooCommerce/shortcode), nominal, total bayar, status, provider, dan ID transaksi gateway.
 - Tombol **Cek Status** memanggil `POST /v1/payment/check` untuk transaksi pending. Jika lunas, order WooCommerce ikut diselesaikan.
-- **Dynamic QRIS → Webhook** menampilkan URL webhook, status konfigurasi, dan 20 pengiriman terbaru beserta payload.
+- **Karuhun QRIS → Webhook** menampilkan URL webhook, status konfigurasi, dan 20 pengiriman terbaru beserta payload.
 
 ## API Gateway yang Digunakan
 

@@ -52,6 +52,7 @@ final class DQris_Plugin {
 		DQris_Transactions::init();
 		DQris_Webhook_Handler::init();
 		DQris_Checkout_Shortcode::init();
+		DQris_Payment_Redirect::init();
 
 		add_action( 'plugins_loaded', array( 'DQris_WooCommerce', 'init' ), 20 );
 	}
@@ -93,7 +94,7 @@ final class DQris_Plugin {
 		if ( ! isset( $schedules['dqris_five_minutes'] ) ) {
 			$schedules['dqris_five_minutes'] = array(
 				'interval' => 5 * MINUTE_IN_SECONDS,
-				'display'  => __( 'Setiap 5 menit (Dynamic QRIS)', 'dynamic-qris' ),
+				'display'  => __( 'Setiap 5 menit (Karuhun QRIS)', 'dynamic-qris' ),
 			);
 		}
 

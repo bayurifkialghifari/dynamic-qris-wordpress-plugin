@@ -68,7 +68,7 @@ $show_form = ! $status_paid;
 				<?php endif; ?>
 			</div>
 
-			<form class="dqris-checkout__form" action="<?php echo esc_url( $vars['action_url'] ); ?>" method="post">
+			<form class="dqris-checkout__form" action="<?php echo esc_url( $vars['action_url'] ); ?>" method="post" target="_blank" rel="noopener">
 				<input type="hidden" name="action" value="dqris_checkout" />
 				<input type="hidden" name="dqris_nonce" value="<?php echo esc_attr( $vars['nonce'] ); ?>" />
 				<input type="hidden" name="dqris_checkout_id" value="<?php echo esc_attr( $vars['checkout_id'] ); ?>" />
@@ -119,7 +119,7 @@ $show_form = ! $status_paid;
 				</button>
 
 				<p class="dqris-checkout__hint dqris-checkout__hint--center">
-					<?php esc_html_e( 'Anda akan diarahkan ke halaman pembayaran QRIS yang aman.', 'dynamic-qris' ); ?>
+					<?php esc_html_e( 'Halaman pembayaran QRIS yang aman akan terbuka di tab baru.', 'dynamic-qris' ); ?>
 				</p>
 			</form>
 		<?php endif; ?>

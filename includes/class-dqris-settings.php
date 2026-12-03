@@ -96,6 +96,82 @@ final class DQris_Settings {
 	}
 
 	/**
+	 * Whether a URL host is reachable from the public internet.
+	 *
+	 * The gateway rejects callback URLs that point to localhost, private
+	 * networks, or reserved IP ranges. Local/staging WordPress installs must
+	 * omit callback_url and use the default webhook configured in the CMS.
+	 *
+	 * @param string $url URL to inspect.
+	 * @return bool
+	 */
+	public static function is_public_url( $url ) {
+		$host = wp_parse_url( (string) $url, PHP_URL_HOST );
+
+		if ( ! is_string( $host ) || '' === $host ) {
+			return false;
+		}
+
+		$host = strtolower( trim( $host, '[]' ) );
+
+		if ( in_array( $host, array( 'localhost', 'localhost.localdomain', 'host.docker.internal', 'host.containers.internal' ), true ) ) {
+			return false;
+		}
+
+		foreach ( array( '.local', '.localhost', '.internal', '.lan', '.home', '.test' ) as $suffix ) {
+			if ( substr( $host, -strlen( $suffix ) ) === $suffix ) {
+				return false;
+			}
+		}
+
+		// Single-label hostnames (for example "wordpress") are not public.
+		if ( false === strpos( $host, '.' ) && false === strpos( $host, ':' ) ) {
+			return false;
+		}
+
+		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			return false !== filter_var( $host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Callback URL to send with a transaction.
+	 *
+	 * Returns an empty string when the site is not publicly reachable so the
+	 * gateway falls back to the webhook configured in the CMS instead of
+	 * rejecting the whole transaction.
+	 *
+	 * @return string
+	 */
+	public static function callback_url() {
+		$settings = self::get();
+
+		if ( empty( $settings['send_callback_url'] ) ) {
+			return '';
+		}
+
+		$url = self::webhook_url();
+
+		if ( ! self::is_public_url( $url ) ) {
+			$url = '';
+		}
+
+		/**
+		 * Filter the callback URL sent to the gateway.
+		 *
+		 * Useful for local development through a tunnel (ngrok, Cloudflare
+		 * Tunnel, etc.) while keeping the WordPress site URL on localhost.
+		 *
+		 * @param string $url      Callback URL, or an empty string when the
+		 *                         site host is not publicly reachable.
+		 * @param array  $settings Current plugin settings.
+		 */
+		return (string) apply_filters( 'dqris_callback_url', $url, $settings );
+	}
+
+	/**
 	 * Initialize hooks.
 	 *
 	 * @return void
@@ -358,6 +434,7 @@ final class DQris_Settings {
 		?>
 		<button type="button" class="button button-secondary" id="dqris-test-connection"><?php esc_html_e( 'Tes Koneksi Sekarang', 'dynamic-qris' ); ?></button>
 		<span id="dqris-test-result" class="dqris-inline-result" role="status" aria-live="polite"></span>
+		<p class="description"><?php esc_html_e( 'Tes koneksi memakai API key dan Base URL yang sedang diisi, tanpa perlu menyimpan dulu.', 'dynamic-qris' ); ?></p>
 		<?php
 	}
 
@@ -422,6 +499,9 @@ final class DQris_Settings {
 			<?php esc_html_e( 'Kirim callback_url webhook WordPress pada setiap transaksi', 'dynamic-qris' ); ?>
 		</label>
 		<p class="description"><?php esc_html_e( 'Jika dimatikan, gateway memakai Webhook URL default dari CMS kqris.web.id.', 'dynamic-qris' ); ?></p>
+		<?php if ( ! empty( $settings['send_callback_url'] ) && '' === self::callback_url() ) : ?>
+			<p class="dqris-inline-warning"><?php esc_html_e( 'Situs ini berjalan di localhost atau jaringan privat. callback_url tidak akan dikirim karena gateway menolaknya; gunakan tunnel (ngrok/Cloudflare Tunnel) dan filter dqris_callback_url untuk menguji webhook.', 'dynamic-qris' ); ?></p>
+		<?php endif; ?>
 		<?php
 	}
 

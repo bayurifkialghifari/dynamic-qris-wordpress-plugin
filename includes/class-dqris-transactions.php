@@ -237,7 +237,7 @@ final class DQris_Transactions {
 		}
 
 		/**
-		 * Fires after a Dynamic QRIS transaction expires without payment.
+		 * Fires after a Karuhun QRIS transaction expires without payment.
 		 *
 		 * @param object $fresh Updated transaction row.
 		 */
@@ -338,7 +338,7 @@ final class DQris_Transactions {
 		}
 
 		/**
-		 * Fires after a Dynamic QRIS payment is confirmed.
+		 * Fires after a Karuhun QRIS payment is confirmed.
 		 *
 		 * @param object $fresh   Updated transaction row.
 		 * @param array  $payload Webhook or check payload.

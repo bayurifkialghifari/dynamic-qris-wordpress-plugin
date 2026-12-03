@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Dynamic QRIS for WordPress
+ * Plugin Name: Karuhun QRIS for WordPress
  * Plugin URI: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin
  * Description: Terima pembayaran QRIS dinamis di WooCommerce atau WordPress biasa lewat gateway kqris.web.id.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: Bayu Rifki Alghifari
  * Author URI: https://github.com/bayurifkialghifari
  * License: MIT
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DQRIS_VERSION', '1.0.2' );
+define( 'DQRIS_VERSION', '1.0.3' );
 define( 'DQRIS_FILE', __FILE__ );
 define( 'DQRIS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DQRIS_URL', plugin_dir_url( __FILE__ ) );
@@ -35,6 +35,7 @@ require_once DQRIS_DIR . 'includes/class-dqris-transactions.php';
 require_once DQRIS_DIR . 'includes/class-dqris-webhook-log.php';
 require_once DQRIS_DIR . 'includes/class-dqris-webhook-handler.php';
 require_once DQRIS_DIR . 'includes/class-dqris-checkout-shortcode.php';
+require_once DQRIS_DIR . 'includes/class-dqris-payment-redirect.php';
 require_once DQRIS_DIR . 'includes/class-dqris-account-page.php';
 require_once DQRIS_DIR . 'includes/class-dqris-admin.php';
 require_once DQRIS_DIR . 'includes/class-dqris-woocommerce.php';

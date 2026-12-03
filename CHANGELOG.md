@@ -7,6 +7,23 @@ dan proyek ini memakai [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-03
+
+### Changed
+
+- Rebranding nama plugin menjadi **Karuhun QRIS** tanpa mengubah slug, text domain, atau nama opsi agar upgrade tetap aman.
+- Tombol **Tes Koneksi** memakai API key dan Base URL yang sedang diketik, jadi pengguna tidak perlu menyimpan pengaturan lebih dulu.
+- Layout halaman admin dan checkout dirapikan agar memanfaatkan lebar layar dan tidak menyisakan ruang kosong besar.
+- Halaman pembayaran gateway dibuka di tab baru untuk WooCommerce dan checkout shortcode. Halaman checkout toko tetap terbuka, dengan halaman perantara lokal sebagai fallback jika browser memblokir tab baru.
+
+### Added
+
+- Filter `dqris_callback_url` untuk mengganti callback URL, misalnya saat pengembangan lokal memakai ngrok atau Cloudflare Tunnel.
+
+### Fixed
+
+- `callback_url` tidak lagi dikirim ketika situs berjalan di localhost, IP privat, atau hostname internal. Gateway menolak host tersebut dengan pesan `Callback URL tidak valid`, yang sebelumnya membuat pembuatan transaksi gagal.
+
 ## [1.0.2] - 2026-12-03
 
 ### Added
@@ -54,7 +71,8 @@ dan proyek ini memakai [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - Dukungan WooCommerce HPOS (`custom_order_tables`).
 - Dokumentasi `README.md`, `readme.txt`, dan workflow GitHub Actions untuk lint PHP.
 
-[Unreleased]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases/tag/v1.0.3
 [1.0.2]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases/tag/v1.0.2
 [1.0.1]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases/tag/v1.0.1
 [1.0.0]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases/tag/v1.0.0

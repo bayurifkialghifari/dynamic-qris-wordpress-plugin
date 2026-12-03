@@ -1,5 +1,5 @@
 /**
- * Dynamic QRIS admin interactions.
+ * Karuhun QRIS admin interactions.
  */
 ( function () {
 	'use strict';
@@ -246,6 +246,8 @@
 
 	function testConnection( button ) {
 		var target = document.getElementById( 'dqris-test-result' );
+		var keyField = document.getElementById( 'dqris-api-key' );
+		var baseField = document.querySelector( 'input[name="dqris_settings[base_url]"]' );
 
 		button.disabled = true;
 
@@ -254,7 +256,10 @@
 			target.textContent = messages.checking || 'Mengecek…';
 		}
 
-		post( 'dqris_test_connection', {} )
+		post( 'dqris_test_connection', {
+			api_key: keyField ? keyField.value : '',
+			base_url: baseField ? baseField.value : '',
+		} )
 			.then( function ( result ) {
 				if ( ! result || ! result.success ) {
 					throw new Error( result && result.data && result.data.message ? result.data.message : messages.error );

@@ -1,5 +1,5 @@
 /**
- * Dynamic QRIS admin styles.
+ * Karuhun QRIS admin styles.
  */
 
 .dqris-wrap {
@@ -11,7 +11,7 @@
 	--dqris-success: #1a7f37;
 	--dqris-warning: #996800;
 	--dqris-error: #b32d2e;
-	max-width: 1400px;
+	max-width: none;
 }
 
 .dqris-page-header {
@@ -276,11 +276,28 @@
 
 .dqris-table-wrap {
 	overflow-x: auto;
+	width: 100%;
 }
 
 .dqris-table {
 	margin: 0;
 	border-radius: 6px;
+	width: 100%;
+}
+
+.dqris-card > .subsubsub {
+	float: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	margin: 0 0 14px;
+	padding: 0;
+	list-style: none;
+	color: var(--dqris-muted);
+}
+
+.dqris-card > .subsubsub li {
+	margin: 0;
 }
 
 .dqris-table th {

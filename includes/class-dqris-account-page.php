@@ -232,13 +232,29 @@ final class DQris_Account_Page {
 	public static function ajax_test_connection() {
 		self::check_ajax_permissions();
 
-		$result = self::get_account( true );
+		$has_override = isset( $_POST['api_key'] ) || isset( $_POST['base_url'] );
+
+		if ( $has_override ) {
+			$api_key  = isset( $_POST['api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) : '';
+			$base_url = isset( $_POST['base_url'] ) ? esc_url_raw( trim( wp_unslash( $_POST['base_url'] ) ) ) : '';
+			$scheme   = wp_parse_url( $base_url, PHP_URL_SCHEME );
+			$host     = wp_parse_url( $base_url, PHP_URL_HOST );
+
+			if ( '' !== $base_url && ( ! in_array( $scheme, array( 'http', 'https' ), true ) || ! $host ) ) {
+				wp_send_json_error( array( 'message' => __( 'Base URL harus berupa URL http:// atau https:// yang valid.', 'dynamic-qris' ) ) );
+			}
+
+			$client = new DQris_Api_Client( $api_key, '' !== $base_url ? $base_url : null );
+			$result = $client->get_account();
+		} else {
+			$result = self::get_account( true );
+		}
 
 		if ( empty( $result['success'] ) ) {
 			wp_send_json_error( array( 'message' => $result['error'] ) );
 		}
 
-		$data = $result['data'];
+		$data = isset( $result['data'] ) && is_array( $result['data'] ) ? $result['data'] : array();
 
 		wp_send_json_success(
 			array(

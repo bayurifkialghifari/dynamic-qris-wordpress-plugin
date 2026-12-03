@@ -14,7 +14,7 @@ if ( ! class_exists( 'WC_Payment_Gateway' ) ) {
 }
 
 /**
- * Dynamic QRIS WooCommerce gateway.
+ * Karuhun QRIS WooCommerce gateway.
  */
 class DQris_WC_Gateway extends WC_Payment_Gateway {
 
@@ -139,15 +139,20 @@ class DQris_WC_Gateway extends WC_Payment_Gateway {
 		$existing_link    = (string) $order->get_meta( '_dqris_payment_link' );
 		$existing_expires = (string) $order->get_meta( '_dqris_expires_at' );
 		$existing_status  = (string) $order->get_meta( '_dqris_status' );
+		$existing_token   = (string) $order->get_meta( '_dqris_token' );
 
 		if ( $existing_link && 'pending' === $existing_status && $existing_expires && strtotime( $existing_expires . ' UTC' ) > time() ) {
 			return array(
 				'result'   => 'success',
-				'redirect' => $existing_link,
+				'redirect' => $existing_token
+					? DQris_Payment_Redirect::url(
+						$existing_token,
+						$existing_link,
+						$order->get_checkout_order_received_url()
+					)
+					: $existing_link,
 			);
 		}
-
-		$existing_token = (string) $order->get_meta( '_dqris_token' );
 
 		if ( $existing_token && 'pending' === $existing_status ) {
 			DQris_Transactions::mark_expired_by_token( $existing_token );
@@ -161,8 +166,7 @@ class DQris_WC_Gateway extends WC_Payment_Gateway {
 			return array( 'result' => 'failure' );
 		}
 
-		$settings = DQris_Settings::get();
-		$client   = new DQris_Api_Client();
+		$client = new DQris_Api_Client();
 
 		if ( ! $client->is_configured() ) {
 			wc_add_notice( __( 'Gateway QRIS belum dikonfigurasi.', 'dynamic-qris' ), 'error' );
@@ -179,7 +183,7 @@ class DQris_WC_Gateway extends WC_Payment_Gateway {
 			$order->get_order_number()
 		);
 		$description = function_exists( 'mb_substr' ) ? mb_substr( $description, 0, 500 ) : substr( $description, 0, 500 );
-		$callback    = ! empty( $settings['send_callback_url'] ) ? DQris_Settings::webhook_url() : '';
+		$callback    = DQris_Settings::callback_url();
 		$products    = array(
 			array(
 				'name'  => $description,
@@ -215,7 +219,8 @@ class DQris_WC_Gateway extends WC_Payment_Gateway {
 			return array( 'result' => 'failure' );
 		}
 
-		$order->update_meta_data( '_dqris_token', isset( $data['token'] ) ? sanitize_text_field( $data['token'] ) : '' );
+		$token = isset( $data['token'] ) ? sanitize_text_field( $data['token'] ) : '';
+		$order->update_meta_data( '_dqris_token', $token );
 		$order->update_meta_data( '_dqris_payment_link', esc_url_raw( $payment_link ) );
 		$order->update_meta_data( '_dqris_expires_at', isset( $data['expires_at'] ) ? DQris_Transactions::to_utc_mysql( $data['expires_at'] ) : '' );
 		$order->update_meta_data( '_dqris_status', 'pending' );
@@ -253,7 +258,11 @@ class DQris_WC_Gateway extends WC_Payment_Gateway {
 
 		return array(
 			'result'   => 'success',
-			'redirect' => $payment_link,
+			'redirect' => DQris_Payment_Redirect::url(
+				$token,
+				$payment_link,
+				$order->get_checkout_order_received_url()
+			),
 		);
 	}
 

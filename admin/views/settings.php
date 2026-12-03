@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="wrap dqris-wrap">
 	<div class="dqris-page-header">
 		<div>
-			<h1><?php esc_html_e( 'Pengaturan Dynamic QRIS', 'dynamic-qris' ); ?></h1>
+			<h1><?php esc_html_e( 'Pengaturan Karuhun QRIS', 'dynamic-qris' ); ?></h1>
 			<p class="description"><?php esc_html_e( 'Hubungkan WordPress ke gateway QRIS dinamis kqris.web.id.', 'dynamic-qris' ); ?></p>
 		</div>
 		<div class="dqris-header-actions">
