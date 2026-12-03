@@ -3,7 +3,7 @@
  * Plugin Name: Dynamic QRIS for WordPress
  * Plugin URI: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin
  * Description: Terima pembayaran QRIS dinamis di WooCommerce atau WordPress biasa lewat gateway kqris.web.id.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Bayu Rifki Alghifari
  * Author URI: https://github.com/bayurifkialghifari
  * License: MIT
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DQRIS_VERSION', '1.0.0' );
+define( 'DQRIS_VERSION', '1.0.1' );
 define( 'DQRIS_FILE', __FILE__ );
 define( 'DQRIS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DQRIS_URL', plugin_dir_url( __FILE__ ) );

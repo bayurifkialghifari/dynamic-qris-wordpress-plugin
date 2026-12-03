@@ -7,6 +7,16 @@ dan proyek ini memakai [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-03
+
+### Fixed
+
+- Idempotency key checkout tidak lagi dipakai bersama oleh banyak pengunjung pada halaman yang di-cache.
+- Validasi nominal minimum shortcode checkout kini konsisten saat input nominal manual dipakai.
+- Redirect error checkout dibatasi ke host yang sama agar tidak menjadi open redirect.
+- Pengecekan status transaksi tidak lagi menganggap hasil tanpa perubahan baris sebagai kegagalan.
+- Proses checkout tanpa JavaScript tetap mendapat idempotency key yang unik.
+
 ## [1.0.0] - 2026-12-03
 
 ### Added
@@ -25,5 +35,6 @@ dan proyek ini memakai [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - Dukungan WooCommerce HPOS (`custom_order_tables`).
 - Dokumentasi `README.md`, `readme.txt`, dan workflow GitHub Actions untuk lint PHP.
 
-[Unreleased]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases/tag/v1.0.1
 [1.0.0]: https://github.com/bayurifkialghifari/dynamic-qris-wordpress-plugin/releases/tag/v1.0.0

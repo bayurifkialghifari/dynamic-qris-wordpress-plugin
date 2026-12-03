@@ -216,7 +216,7 @@ final class DQris_Transactions {
 			)
 		);
 
-		if ( ! $result ) {
+		if ( false === $result ) {
 			return array(
 				'success' => false,
 				'error'   => __( 'Gagal memperbarui status transaksi.', 'dynamic-qris' ),

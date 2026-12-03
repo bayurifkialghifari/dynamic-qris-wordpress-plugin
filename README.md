@@ -2,7 +2,7 @@
 
 Plugin WordPress untuk menerima pembayaran **QRIS dinamis** melalui gateway [kqris.web.id](https://kqris.web.id). Plugin bekerja dengan **WooCommerce** maupun **WordPress biasa** (non-WooCommerce), membuat transaksi di gateway, mengarahkan pembeli ke halaman pembayaran, lalu mengonfirmasi pembayaran lewat webhook bertanda tangan HMAC-SHA256.
 
-- **Versi:** 1.0.0
+- **Versi:** 1.0.1
 - **Butuh:** WordPress 5.8+, PHP 7.4+
 - **WooCommerce:** 7.0+ (opsional)
 - **Mata uang:** IDR

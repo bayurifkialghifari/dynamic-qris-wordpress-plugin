@@ -4,7 +4,7 @@ Tags: qris, woocommerce, payment gateway, kqris, indonesia
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -71,6 +71,12 @@ Tidak. Plugin hanya mendukung IDR.
 4. Checkout shortcode di situs non-WooCommerce.
 
 == Changelog ==
+
+= 1.0.1 =
+* Memperbaiki idempotency key checkout yang bisa dipakai bersama oleh banyak pengunjung pada halaman yang di-cache.
+* Memperbaiki validasi nominal minimum pada shortcode checkout dengan input nominal manual.
+* Memperbaiki redirect error checkout agar tetap berada di host yang sama.
+* Memperbaiki pengecekan status transaksi agar hasil tanpa perubahan baris tidak dianggap gagal.
 
 = 1.0.0 =
 * Rilis awal.

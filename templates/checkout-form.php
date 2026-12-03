@@ -72,6 +72,7 @@ $show_form = ! $status_paid;
 				<input type="hidden" name="action" value="dqris_checkout" />
 				<input type="hidden" name="dqris_nonce" value="<?php echo esc_attr( $vars['nonce'] ); ?>" />
 				<input type="hidden" name="dqris_checkout_id" value="<?php echo esc_attr( $vars['checkout_id'] ); ?>" />
+				<input type="hidden" name="dqris_js" value="0" />
 				<input type="hidden" name="dqris_fixed" value="<?php echo $vars['amount'] ? '1' : '0'; ?>" />
 
 				<?php if ( $vars['amount'] ) : ?>
@@ -79,6 +80,7 @@ $show_form = ! $status_paid;
 					<input type="hidden" name="dqris_description" value="<?php echo esc_attr( $vars['transaction_description'] ); ?>" />
 					<input type="hidden" name="dqris_sig" value="<?php echo esc_attr( $vars['signature'] ); ?>" />
 				<?php else : ?>
+					<input type="hidden" name="dqris_min_amount" value="<?php echo esc_attr( $vars['min_amount'] ); ?>" />
 					<div class="dqris-checkout__field">
 						<label for="dqris-custom-amount-<?php echo esc_attr( $vars['checkout_id'] ); ?>">
 							<?php esc_html_e( 'Nominal (Rp)', 'dynamic-qris' ); ?>

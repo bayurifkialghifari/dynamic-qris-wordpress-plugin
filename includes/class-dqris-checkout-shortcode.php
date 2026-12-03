@@ -74,8 +74,13 @@ final class DQris_Checkout_Shortcode {
 		$custom_allowed     = '' === $atts['allow_custom_amount']
 			? ! empty( $settings['checkout_allow_custom_amount'] )
 			: in_array( strtolower( (string) $atts['allow_custom_amount'] ), array( '1', 'yes', 'true' ), true );
-		$min_amount         = max( 1, absint( '' !== $atts['min_amount'] ? $atts['min_amount'] : $settings['checkout_min_amount'] ) );
-		$max_amount         = max( $min_amount, absint( $settings['checkout_max_amount'] ) );
+		$global_min         = max( 1, absint( $settings['checkout_min_amount'] ) );
+		$global_max         = max( $global_min, absint( $settings['checkout_max_amount'] ) );
+		$min_amount         = min(
+			$global_max,
+			max( $global_min, absint( '' !== $atts['min_amount'] ? $atts['min_amount'] : $global_min ) )
+		);
+		$max_amount         = $global_max;
 		$title              = '' !== $atts['title'] ? $atts['title'] : $settings['checkout_title'];
 		$display_description = '' !== $atts['description'] ? $atts['description'] : $settings['checkout_description'];
 		$transaction_description = '' !== $atts['description'] ? $atts['description'] : __( 'Pembayaran QRIS', 'dynamic-qris' );
@@ -167,6 +172,11 @@ final class DQris_Checkout_Shortcode {
 			$amount = absint( $_POST['dqris_custom_amount'] ?? 0 );
 			$min    = max( 1, absint( $settings['checkout_min_amount'] ) );
 			$max    = max( $min, absint( $settings['checkout_max_amount'] ) );
+			$asked_min = absint( $_POST['dqris_min_amount'] ?? 0 );
+
+			if ( $asked_min > 0 ) {
+				$min = min( $max, max( $min, $asked_min ) );
+			}
 
 			if ( $amount < $min || $amount > $max ) {
 				self::redirect_error(
@@ -194,6 +204,15 @@ final class DQris_Checkout_Shortcode {
 
 		$checkout_id = isset( $_POST['dqris_checkout_id'] ) ? sanitize_text_field( wp_unslash( $_POST['dqris_checkout_id'] ) ) : '';
 		$checkout_id = preg_replace( '/[^a-zA-Z0-9\-]/', '', $checkout_id );
+
+		/*
+		 * Cached pages would otherwise hand the same idempotency key to every
+		 * visitor. JavaScript replaces the server-rendered ID with a unique
+		 * per-page-load ID; without JavaScript we generate a fresh one.
+		 */
+		if ( empty( $_POST['dqris_js'] ) || strlen( $checkout_id ) < 16 ) {
+			$checkout_id = wp_generate_uuid4();
+		}
 		$callback    = ! empty( $settings['send_callback_url'] ) ? DQris_Settings::webhook_url() : '';
 		$products    = array(
 			array(
@@ -285,6 +304,13 @@ final class DQris_Checkout_Shortcode {
 		$back = wp_get_referer();
 
 		if ( ! $back ) {
+			$back = home_url( '/' );
+		}
+
+		$back_host = wp_parse_url( $back, PHP_URL_HOST );
+		$home_host = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+
+		if ( ! $back_host || ! $home_host || strtolower( $back_host ) !== strtolower( $home_host ) ) {
 			$back = home_url( '/' );
 		}
 
